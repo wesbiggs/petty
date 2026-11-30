@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.12.0
 
+- **Release builds ask for the dial's settings** (`make DIALASK=1` in `release.yml`): on its first run a released client
+  asks for the modem's start-up command, the bridge's address and (on the C64) the start screen, and saves them to
+  `PETTY.CFG`. Build it yourself without `DIALASK` for a client that dials (or not) as built, with nothing to answer.
 - **The C64's start screen in `PETTY.CFG`** (`make DIALASK=1`): the setup screen asks which screen to go to once the call
   is up (T, H, 8 or 5), and the file keeps it as a 72nd byte. A 71-byte file still loads and starts on `START`'s screen;
   the C128 keeps the byte as it found it. The setup screen's dial-progress answer now shows "yes" when Y is pressed.

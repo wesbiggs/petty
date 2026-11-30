@@ -40,6 +40,9 @@ claude ⇄ pty ⇄ xterm (headless) → diff/encode ══ TCP / serial ══�
 Each [release](https://github.com/wesbiggs/petty/releases) has the clients and the bridge as separate files:
 
 - `petty-vX.Y.Z.d64`, `petty-vX.Y.Z-prg.zip` and the loose `.prg` files are the C64 and C128 clients (no `make` or cc65 needed).
+  They are built with `DIALASK=1`: on the first run they ask for the modem's start-up command and the bridge's address
+  (blank for none: a serial cable, or VICE) and save the answers to `PETTY.CFG` ([Real hardware](#real-hardware), "Setting it up on the C64").
+  Build them yourself to have the settings built in instead.
 - `petty-bridge-vX.Y.Z.tar.gz` is the bridge. It has no `node_modules`, because `node-pty` is a native addon that has to be built
   for your machine, so install the dependencies once (Node 20+, and a C/C++ toolchain if there is no prebuilt `node-pty` for your platform):
 
@@ -801,6 +804,6 @@ runs `make vice-test` with a headless VICE built from its release by
 `.github/build-vice.sh` (cached; Ubuntu's VICE has no ROMs), and keeps VICE's logs if it
 fails. The screen, picture and game checks are run by hand. A `v*` tag
 runs it again, then `release.yml` checks the tag against the version and
-publishes a GitHub release with the `.prg` files, a zip of them, a `.d64`
+publishes a GitHub release with the `.prg` files (built with `DIALASK=1`), a zip of them, a `.d64`
 disk image holding both and `staircase`, and the bridge as `petty-bridge-<tag>.tar.gz`
 (without `node_modules`: unpack it, `npm ci`, then `node src/bridge.js`).
