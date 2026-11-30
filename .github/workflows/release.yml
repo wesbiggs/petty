@@ -29,8 +29,10 @@ jobs:
       - name: Install cc65 and c1541
         run: sudo apt-get update && sudo apt-get install -y cc65 vice
 
+      # Released clients ask for the dial's settings (PETTY.CFG) on their
+      # first run; build without DIALASK for one with nothing to answer.
       - name: Build clients
-        run: make && make build/staircase.prg
+        run: make DIALASK=1 && make build/staircase.prg
 
       - name: Package
         run: |
