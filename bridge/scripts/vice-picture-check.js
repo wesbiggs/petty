@@ -82,6 +82,20 @@ for (const client of CLIENTS) {
       same([...ram.subarray(0x5C00, 0x5C00 + 1000)], cols, 'colours');
     });
 
+    if (client.display.images && !client.display.hires) await check(`${client.name}: spaces over image cells put them back on the background`, async () => {
+      // As after imgcat and then clear: the terminal writes spaces where the image was (the background is 0).
+      // Cells 9-14 of row 12: columns 18-29 at 80 (2 a cell), 12-19 at 53 (4 to 3 cells).
+      const cell0 = 9, cells = 6, [col0, chars] = client.display.pair ? [18, 12] : [12, 8];
+      await c.frame([OP.CELLS, 12, cell0, cells, ...Array.from({ length: cells * 9 }, (_, k) => (k % 9 === 8 ? 0x5A : 0xFF)), OP.FRAME]);
+      await c.frame([OP.COLOR, 1, OP.GOTO, 12, col0, OP.REPEAT, chars, 32, OP.FRAME]);
+      const { ram } = await c.machine();
+      for (let k = 0; k < cells; k++) {
+        const at = 12 * 40 + cell0 + k;
+        assert.equal(ram[0x5C00 + at] & 0x0F, 0, `cell ${cell0 + k}: the background`);
+        same([...ram.subarray(0x6000 + at * 8, 0x6000 + at * 8 + 8)], new Array(8).fill(0), `cell ${cell0 + k}'s pixels`);
+      }
+    });
+
     if (client.display.underline) await check(`${client.name}: UNDERLINE sets the bottom row of what is written, in its own pixels`, async () => {
       // "a" underlined, then "b" and "c" not: at 80 columns a and b share cell 0, c is in cell 1; at 53, a is
       // cell 0's first 6 pixels, b its last 2 and cell 1's first 4, c cell 1's next 4 and cell 2's first 2.

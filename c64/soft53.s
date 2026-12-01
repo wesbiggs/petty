@@ -437,15 +437,28 @@ putcell:
 
 phases: .word put0-1, put1-1, put2-1, put3-1
 
-; A non-space character colours the cells it touches: `first` to `last` of the group's three.
+; A non-space character colours the cells it touches: `first` to `last` of the group's three. A space keeps
+; their foregrounds, its neighbours', and puts them on the background (an image's cell had a background of its own).
 .macro COLOUR first, last
+        ldy #first
         cpx #SPACE
         beq :+
         lda cellcol
-        ldy #first
         sta (cp),y
 .if last <> first
         iny
+        sta (cp),y
+.endif
+        jmp :++
+:       lda (cp),y
+        and #$F0
+        ora bgcol
+        sta (cp),y
+.if last <> first
+        iny
+        lda (cp),y
+        and #$F0
+        ora bgcol
         sta (cp),y
 .endif
 :

@@ -412,11 +412,14 @@ set_cellcol:
 putcell:
         tax
         ldy #0
-        cpx #SPACE              ; a space keeps its neighbour's colour
-        beq :+
         lda cellcol
-        sta (cp),y
-:       lda half
+        cpx #SPACE              ; a space keeps its neighbour's foreground, on the background
+        bne :+                  ; (an image's cell had a background of its own)
+        lda (cp),y
+        and #$F0
+        ora bgcol
+:       sta (cp),y
+        lda half
         bne @right
 .repeat 7, r
         lda (bp),y

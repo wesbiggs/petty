@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Spaces over an image clear its colours on the soft screens.** A space kept the colour of the bitmap cell it was written
+  in, as it shares the cell with its neighbours, so after `imgcat` and `clear` the image's cells kept their backgrounds until
+  the screen was redrawn. A space now keeps the cell's foreground and puts it on the screen's background.
+  `make picture-check` checks it.
+
 ## 0.12.0
 
 - **Release builds ask for the dial's settings** (`make DIALASK=1` in `release.yml`): on its first run a released client
