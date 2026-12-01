@@ -31,8 +31,10 @@ jobs:
 
       # Released clients ask for the dial's settings (PETTY.CFG) on their
       # first run; build without DIALASK for one with nothing to answer.
+      # One make call: a make without DIALASK=1 rewrites dialopt.inc and
+      # deletes the clients it just built.
       - name: Build clients
-        run: make DIALASK=1 && make build/staircase.prg
+        run: make DIALASK=1 all build/staircase.prg
 
       - name: Package
         run: |
